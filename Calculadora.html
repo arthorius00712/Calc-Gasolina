@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelCalc Pro - Calculadora de Combustível</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    :root {
+      --primary: #00c6ff;
+      --primary-dark: #0072ff;
+      --secondary: #ff4757;
+      --dark: #0f2027;
+      --darker: #0a161b;
+      --light: #f8f9fa;
+      --gray: #6c757d;
+      --success: #28a745;
+      --warning: #ffc107;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      --transition: all 0.3s ease;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--darker), var(--dark), #203a43);
+      color: var(--light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 2rem 1rem;
+      line-height: 1.6;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    header {
+      text-align: center;
+      padding: 1.5rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: var(--shadow);
+      animation: fadeInDown 0.8s ease;
+    }
+
+    header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+    }
+
+    header p {
+      color: #aaa;
+      font-size: 1.1rem;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .app-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      .app-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .calculator {
+      background: rgba(28, 28, 28, 0.9);
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeIn 0.8s ease 0.2s both;
+    }
+
+    .calculator h2 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .input-group {
+      margin-bottom: 1.5rem;
+      position: relative;
+    }
+
+    .input-group label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      color: #ccc;
+      font-weight: 500;
+    }
+
+    .input-group i {
+      color: var(--primary);
+      width: 20px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: 0.9rem 1rem 0.9rem 2.8rem;
+      font-size: 1rem;
+      border-radius: 10px;
+      border: 2px solid #333;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--light);
+      transition: var(--transition);
+    }
+
+    .input-wrapper input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(0, 114, 255, 0.2);
+    }
+
+    .input-wrapper .icon {
+      position: absolute;
+      left: 1rem;
+      color: var(--gray);
+      pointer-events: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 1rem;
+      margin-top: 2rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 1rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.7rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(to right, var(--primary-dark), var(--primary));
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 7px 15px rgba(0, 114, 255, 0.3);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--light);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.15);
+      transform: translateY(-3px);
+    }
+
+    .results {
+      background: rgba(28, 28, 28, 0.9);
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      animation: fadeIn 0.8s ease 0.4s both;
+    }
+
+    .results h2 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .result-card {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 12px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-left: 5px solid var(--primary);
+      transition: var(--transition);
+    }
+
+    .result-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .result-card h3 {
+      margin-bottom: 1rem;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+      padding-bottom: 0.8rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .result-item:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .result-label {
+      color: #aaa;
+      font-weight: 500;
+    }
+
+    .result-value {
+      font-weight: 700;
+      color: var(--light);
+      font-size: 1.1rem;
+    }
+
+    .highlight {
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 1.3rem;
+    }
+
+    .stats {
+      margin-top: 2rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .stats h3 {
+      margin-bottom: 1rem;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .stat-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.8rem;
+    }
+
+    .saved-data {
+      background: rgba(28, 28, 28, 0.9);
+      padding: 2rem;
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      margin-top: 2rem;
+      animation: fadeIn 0.8s ease 0.6s both;
+    }
+
+    .saved-data h2 {
+      margin-bottom: 1.5rem;
+      color: var(--primary);
+      font-size: 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .data-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 1rem;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    .notification {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      background: var(--success);
+      color: white;
+      padding: 1rem 1.5rem;
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      transform: translateY(100px);
+      opacity: 0;
+      transition: var(--transition);
+      z-index: 1000;
+    }
+
+    .notification.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    .notification.error {
+      background: var(--secondary);
+    }
+
+    .notification.warning {
+      background: var(--warning);
+      color: #333;
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      color: #aaa;
+      font-size: 0.9rem;
+      padding: 1.5rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      width: 100%;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.05);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .pulse {
+      animation: pulse 0.5s ease;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1><i class="fas fa-gas-pump"></i> FuelCalc Pro</h1>
+      <p>Controle completo de consumo e custos de combustível com armazenamento local de dados</p>
+    </header>
+
+    <div class="app-container">
+      <div class="calculator">
+        <h2><i class="fas fa-calculator"></i> Cálculo</h2>
+        
+        <div class="input-group">
+          <label for="kmAtual"><i class="fas fa-tachometer-alt"></i> KM Atual</label>
+          <div class="input-wrapper">
+            <i class="fas fa-road icon"></i>
+            <input type="number" id="kmAtual" placeholder="Ex: 45000" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="kmUltimo"><i class="fas fa-history"></i> KM do Último Abastecimento</label>
+          <div class="input-wrapper">
+            <i class="fas fa-road icon"></i>
+            <input type="number" id="kmUltimo" placeholder="Ex: 44500" min="0" step="1">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="consumoMedio"><i class="fas fa-chart-line"></i> Consumo Médio (Km/l)</label>
+          <div class="input-wrapper">
+            <i class="fas fa-gas-pump icon"></i>
+            <input type="number" id="consumoMedio" step="0.01" placeholder="Ex: 12.5" min="0.1">
+          </div>
+        </div>
+
+        <div class="input-group">
+          <label for="precoLitro"><i class="fas fa-dollar-sign"></i> Preço por Litro (R$)</label>
+          <div class="input-wrapper">
+            <i class="fas fa-money-bill-wave icon"></i>
+            <input type="number" id="precoLitro" step="0.001" placeholder="Ex: 5.89" min="0.1">
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="calcular()">
+            <i class="fas fa-calculator"></i> Calcular
+          </button>
+          <button class="btn btn-secondary" onclick="limparCampos()">
+            <i class="fas fa-broom"></i> Limpar
+          </button>
+        </div>
+      </div>
+
+      <div class="results">
+        <h2><i class="fas fa-chart-bar"></i> Resultados</h2>
+        
+        <div class="result-card">
+          <h3><i class="fas fa-car"></i> Viagem Atual</h3>
+          <div class="result-item">
+            <span class="result-label">Distância percorrida:</span>
+            <span class="result-value" id="distancia">0 Km</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Combustível consumido:</span>
+            <span class="result-value" id="litrosUsados">0 litros</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Custo da viagem:</span>
+            <span class="result-value" id="custoTotal">R$ 0,00</span>
+          </div>
+        </div>
+
+        <div class="stats">
+          <h3><i class="fas fa-chart-pie"></i> Estatísticas</h3>
+          <div class="stat-item">
+            <span class="result-label">Custo por Km:</span>
+            <span class="result-value" id="custoPorKm">R$ 0,00</span>
+          </div>
+          <div class="stat-item">
+            <span class="result-label">Autonomia restante:</span>
+            <span class="result-value" id="autonomia">0 Km</span>
+          </div>
+          <div class="stat-item">
+            <span class="result-label">Previsão próximo abastecimento:</span>
+            <span class="result-value" id="previsao">-</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="saved-data">
+      <h2><i class="fas fa-database"></i> Dados Salvos</h2>
+      <div class="data-item">
+        <span>KM do último abastecimento:</span>
+        <span id="savedKmUltimo">Nenhum dado salvo</span>
+      </div>
+      <div class="data-item">
+        <span>Consumo médio salvo:</span>
+        <span id="savedConsumoMedio">Nenhum dado salvo</span>
+      </div>
+      <div class="data-item">
+        <span>Preço por litro salvo:</span>
+        <span id="savedPrecoLitro">Nenhum dado salvo</span>
+      </div>
+      <div class="data-item">
+        <span>Último cálculo:</span>
+        <span id="lastCalculation">Nunca</span>
+      </div>
+      <div class="btn-group" style="margin-top: 1.5rem;">
+        <button class="btn btn-secondary" onclick="limparDados()">
+          <i class="fas fa-trash-alt"></i> Limpar Todos os Dados
+        </button>
+        <button class="btn btn-secondary" onclick="carregarDados()">
+          <i class="fas fa-redo"></i> Recarregar Dados
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div id="notification" class="notification">
+    <i class="fas fa-check-circle"></i>
+    <span>Dados calculados e salvos com sucesso!</span>
+  </div>
+
+  <footer>
+    <p>FuelCalc Pro &copy; 2023 - Todos os cálculos são salvos automaticamente no seu navegador</p>
+    <p style="margin-top: 0.5rem; font-size: 0.8rem;">Os dados ficam armazenados localmente e não são enviados para servidores externos</p>
+  </footer>
+
+  <script>
+    // Elementos do DOM
+    const kmAtualInput = document.getElementById('kmAtual');
+    const kmUltimoInput = document.getElementById('kmUltimo');
+    const consumoMedioInput = document.getElementById('consumoMedio');
+    const precoLitroInput = document.getElementById('precoLitro');
+    
+    // Elementos de resultados
+    const distanciaElement = document.getElementById('distancia');
+    const litrosUsadosElement = document.getElementById('litrosUsados');
+    const custoTotalElement = document.getElementById('custoTotal');
+    const custoPorKmElement = document.getElementById('custoPorKm');
+    const autonomiaElement = document.getElementById('autonomia');
+    const previsaoElement = document.getElementById('previsao');
+    
+    // Elementos de dados salvos
+    const savedKmUltimoElement = document.getElementById('savedKmUltimo');
+    const savedConsumoMedioElement = document.getElementById('savedConsumoMedio');
+    const savedPrecoLitroElement = document.getElementById('savedPrecoLitro');
+    const lastCalculationElement = document.getElementById('lastCalculation');
+    
+    // Notificação
+    const notification = document.getElementById('notification');
+    
+    // Constantes
+    const TANQUE_CAPACIDADE = 50; // Capacidade média do tanque em litros
+    
+    // Carregar dados salvos ao iniciar
+    window.onload = function() {
+      carregarDados();
+      
+      // Adicionar evento de tecla Enter para calcular
+      document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          calcular();
+        }
+      });
+    };
+    
+    // Função para mostrar notificação
+    function mostrarNotificacao(mensagem, tipo = 'success') {
+      const icon = notification.querySelector('i');
+      const text = notification.querySelector('span');
+      
+      text.textContent = mensagem;
+      notification.className = 'notification';
+      
+      if (tipo === 'error') {
+        notification.classList.add('error');
+        icon.className = 'fas fa-exclamation-circle';
+      } else if (tipo === 'warning') {
+        notification.classList.add('warning');
+        icon.className = 'fas fa-exclamation-triangle';
+      } else {
+        icon.className = 'fas fa-check-circle';
+      }
+      
+      notification.classList.add('show');
+      
+      setTimeout(() => {
+        notification.classList.remove('show');
+      }, 4000);
+    }
+    
+    // Função para carregar dados salvos
+    function carregarDados() {
+      // Carregar valores dos campos
+      if (localStorage.getItem('kmUltimo')) {
+        kmUltimoInput.value = localStorage.getItem('kmUltimo');
+      }
+      
+      if (localStorage.getItem('consumoMedio')) {
+        consumoMedioInput.value = localStorage.getItem('consumoMedio');
+      }
+      
+      if (localStorage.getItem('precoLitro')) {
+        precoLitroInput.value = localStorage.getItem('precoLitro');
+      }
+      
+      // Atualizar display de dados salvos
+      const savedKmUltimo = localStorage.getItem('kmUltimo');
+      const savedConsumoMedio = localStorage.getItem('consumoMedio');
+      const savedPrecoLitro = localStorage.getItem('precoLitro');
+      const lastCalculation = localStorage.getItem('lastCalculation');
+      
+      savedKmUltimoElement.textContent = savedKmUltimo ? `${savedKmUltimo} Km` : 'Nenhum dado salvo';
+      savedConsumoMedioElement.textContent = savedConsumoMedio ? `${savedConsumoMedio} Km/l` : 'Nenhum dado salvo';
+      savedPrecoLitroElement.textContent = savedPrecoLitro ? `R$ ${parseFloat(savedPrecoLitro).toFixed(2)}` : 'Nenhum dado salvo';
+      lastCalculationElement.textContent = lastCalculation ? new Date(lastCalculation).toLocaleString('pt-BR') : 'Nunca';
+      
+      // Tentar preencher KM atual com base no último cálculo
+      if (savedKmUltimo) {
+        kmAtualInput.placeholder = `Ex: ${parseInt(savedKmUltimo) + 500}`;
+      }
+    }
+    
+    // Função para salvar dados
+    function salvarDados(kmAtual, kmUltimo, consumoMedio, precoLitro) {
+      // Salvar valores
+      localStorage.setItem('kmUltimo', kmAtual); // Atualiza com o KM atual (novo último)
+      localStorage.setItem('consumoMedio', consumoMedio);
+      localStorage.setItem('precoLitro', precoLitro);
+      localStorage.setItem('lastCalculation', new Date().toISOString());
+      
+      // Salvar histórico de cálculos
+      const historico = JSON.parse(localStorage.getItem('historicoCalculos') || '[]');
+      historico.push({
+        data: new Date().toISOString(),
+        kmAtual,
+        kmUltimo,
+        consumoMedio,
+        precoLitro,
+        distancia: kmAtual - kmUltimo
+      });
+      
+      // Manter apenas os últimos 10 cálculos
+      if (historico.length > 10) {
+        historico.shift();
+      }
+      
+      localStorage.setItem('historicoCalculos', JSON.stringify(historico));
+      
+      mostrarNotificacao('Dados calculados e salvos com sucesso!');
+    }
+    
+    // Função principal de cálculo
+    function calcular() {
+      // Obter valores dos inputs
+      const kmAtual = parseFloat(kmAtualInput.value);
+      const kmUltimo = parseFloat(kmUltimoInput.value);
+      const consumoMedio = parseFloat(consumoMedioInput.value);
+      const precoLitro = parseFloat(precoLitroInput.value);
+      
+      // Validações
+      if (isNaN(kmAtual) || isNaN(kmUltimo) || isNaN(consumoMedio) || isNaN(precoLitro)) {
+        mostrarNotificacao('Por favor, preencha todos os campos corretamente.', 'error');
+        return;
+      }
+      
+      if (kmAtual <= kmUltimo) {
+        mostrarNotificacao('O KM atual deve ser maior que o KM do último abastecimento.', 'warning');
+        return;
+      }
+      
+      if (consumoMedio <= 0) {
+        mostrarNotificacao('O consumo médio deve ser maior que zero.', 'warning');
+        return;
+      }
+      
+      if (precoLitro <= 0) {
+        mostrarNotificacao('O preço por litro deve ser maior que zero.', 'warning');
+        return;
+      }
+      
+      // Cálculos
+      const distancia = kmAtual - kmUltimo;
+      const litrosUsados = distancia / consumoMedio;
+      const custoTotal = litrosUsados * precoLitro;
+      const custoPorKm = custoTotal / distancia;
+      const autonomia = TANQUE_CAPACIDADE * consumoMedio;
+      
+      // Previsão do próximo abastecimento (considerando tanque cheio)
+      const previsaoKm = kmAtual + autonomia;
+      const previsaoData = new Date();
+      previsaoData.setDate(previsaoData.getDate() + Math.floor(autonomia / (distancia / 7))); // Estimativa baseada em 7 dias por viagem
+      
+      // Atualizar elementos de resultado com animação
+      atualizarResultadoComAnimacao(distanciaElement, `${distancia.toFixed(0)} Km`);
+      atualizarResultadoComAnimacao(litrosUsadosElement, `${litrosUsados.toFixed(2)} litros`);
+      atualizarResultadoComAnimacao(custoTotalElement, `R$ ${custoTotal.toFixed(2)}`);
+      atualizarResultadoComAnimacao(custoPorKmElement, `R$ ${custoPorKm.toFixed(2)}`);
+      atualizarResultadoComAnimacao(autonomiaElement, `${autonomia.toFixed(0)} Km`);
+      atualizarResultadoComAnimacao(previsaoElement, `${previsaoKm.toFixed(0)} Km (${previsaoData.toLocaleDateString('pt-BR')})`);
+      
+      // Destacar o custo total
+      custoTotalElement.classList.add('highlight');
+      
+      // Salvar dados
+      salvarDados(kmAtual, kmUltimo, consumoMedio, precoLitro);
+      
+      // Atualizar display de dados salvos
+      carregarDados();
+      
+      // Animar o card de resultados
+      document.querySelector('.result-card').classList.add('pulse');
+      setTimeout(() => {
+        document.querySelector('.result-card').classList.remove('pulse');
+      }, 500);
+    }
+    
+    // Função para atualizar resultado com animação
+    function atualizarResultadoComAnimacao(elemento, novoValor) {
+      elemento.style.opacity = '0.5';
+      elemento.style.transform = 'translateY(-5px)';
+      
+      setTimeout(() => {
+        elemento.textContent = novoValor;
+        elemento.style.opacity = '1';
+        elemento.style.transform = 'translateY(0)';
+      }, 150);
+    }
+    
+    // Função para limpar campos
+    function limparCampos() {
+      kmAtualInput.value = '';
+      kmUltimoInput.value = '';
+      consumoMedioInput.value = '';
+      precoLitroInput.value = '';
+      
+      kmAtualInput.focus();
+      mostrarNotificacao('Campos limpos com sucesso!', 'warning');
+    }
+    
+    // Função para limpar todos os dados salvos
+    function limparDados() {
+      if (confirm('Tem certeza que deseja limpar todos os dados salvos? Esta ação não pode ser desfeita.')) {
+        localStorage.clear();
+        carregarDados();
+        
+        // Limpar resultados
+        distanciaElement.textContent = '0 Km';
+        litrosUsadosElement.textContent = '0 litros';
+        custoTotalElement.textContent = 'R$ 0,00';
+        custoPorKmElement.textContent = 'R$ 0,00';
+        autonomiaElement.textContent = '0 Km';
+        previsaoElement.textContent = '-';
+        
+        custoTotalElement.classList.remove('highlight');
+        
+        mostrarNotificacao('Todos os dados foram removidos com sucesso!', 'warning');
+      }
+    }
+  </script>
+</body>
+</html>
